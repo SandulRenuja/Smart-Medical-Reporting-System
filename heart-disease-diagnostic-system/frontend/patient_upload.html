@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio-AI | Patient ECG Upload</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-accent: #007bff;
+            --secondary-accent: #00f5ff;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --success-color: #00ff87;
+            --error-color: #ff5555;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-primary);
+            background-image: url('ECG-LG.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 450px; 
+            background-color: rgba(30, 30, 30, 0.8); 
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 35px; 
+        }
+        
+        header h1 {
+            text-align: center;
+            color: var(--secondary-accent);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        
+        .upload-label {
+            display: block;
+            cursor: pointer;
+            background-image: linear-gradient(135deg, var(--primary-accent) 0%, var(--secondary-accent) 100%);
+            color: #000;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.3s;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+        .upload-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(0, 123, 255, 0.5);
+        }
+        #ecgFile {
+            display: none;
+        }
+        #fileNameDisplay {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-secondary);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        #submitBtn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            background-image: linear-gradient(135deg, var(--success-color), #00b362);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(0, 255, 135, 0.3);
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        #submitBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(0, 255, 135, 0.5);
+        }
+
+        .message-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+            border: 1px solid;
+        }
+        .message-box.success {
+            background-color: rgba(0, 255, 135, 0.1);
+            color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        .message-box.error {
+            background-color: rgba(255, 85, 85, 0.1);
+            color: var(--error-color);
+            border-color: var(--error-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <header>
+            <h1>Upload Your ECG Report</h1>
+        </header>
+
+        <!-- UPDATED: Added enctype for file uploads -->
+        <form id="patientForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="patientName">Full Name</label>
+                <input type="text" id="patientName" name="patientName" required>
+            </div>
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" required>
+            </div>
+            <div class="form-group">
+                <label for="ecgFile" class="upload-label">Choose ECG Image</label>
+                <input type="file" id="ecgFile" name="ecgFile" accept="image/png, image/jpeg, image/jpg" required>
+                <p id="fileNameDisplay">No file selected</p>
+            </div>
+
+            <button type="submit" id="submitBtn">Submit Details</button>
+        </form>
+
+        <div id="messageBox" class="message-box"></div>
+    </div>
+
+    <script>
+        const patientForm = document.getElementById('patientForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageBox = document.getElementById('messageBox');
+        const ecgFileInput = document.getElementById('ecgFile');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+
+        const API_BASE_URL = 'http://127.0.0.1:5000';
+
+        ecgFileInput.addEventListener('change', () => {
+            if (ecgFileInput.files.length > 0) {
+                fileNameDisplay.textContent = `File: ${ecgFileInput.files[0].name}`;
+            } else {
+                fileNameDisplay.textContent = 'No file selected';
+            }
+        });
+
+        patientForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(patientForm);
+            
+            if (!formData.get('patientName') || !formData.get('city') || !formData.get('phone') || ecgFileInput.files.length === 0) {
+                displayMessage('Please fill out all fields and select an ECG image.', 'error');
+                return;
+            }
+
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/upload_patient_data`, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'An unknown error occurred.');
+                }
+                
+                displayMessage(`Successfully uploaded! Your Patient ID is: <strong>${result.patient_id}</strong>`, 'success');
+                patientForm.reset();
+                fileNameDisplay.textContent = 'No file selected';
+
+            } catch (error) {
+                displayMessage(`Error: ${error.message}`, 'error');
+            } finally {
+                submitBtn.textContent = 'Submit Details';
+                submitBtn.disabled = false;
+            }
+        });
+
+        function displayMessage(message, type) {
+            messageBox.innerHTML = message;
+            messageBox.className = `message-box ${type}`;
+            messageBox.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+

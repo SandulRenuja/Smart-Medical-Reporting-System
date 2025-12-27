@@ -1,0 +1,14 @@
+# Web Framework and Server
+flask
+flask-cors
+
+# Deep Learning and Computer Vision
+torch
+torchvision
+pillow
+
+# Communication API
+twilio
+
+# Data Processing and Utilities (often installed with torch)
+numpy

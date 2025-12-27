@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio-AI System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: url('home.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #fff;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+        
+        .main-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 3rem;
+            font-weight: 500;
+            margin-top: -80px; 
+            margin-bottom: 70px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(45deg, #00ffff, #007bff, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6), 0 0 20px rgba(0, 123, 255, 0.4);
+            letter-spacing: 2px;
+            animation: neon-glow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes neon-glow {
+            from {
+                text-shadow: 0 0 5px rgba(0, 255, 255, 0.4), 0 0 10px rgba(0, 123, 255, 0.3), 0 0 15px rgba(138, 43, 226, 0.2);
+            }
+            to {
+                text-shadow: 0 0 10px rgba(0, 255, 255, 0.7), 0 0 20px rgba(0, 123, 255, 0.5), 0 0 30px rgba(138, 43, 226, 0.3);
+            }
+        }
+
+        .homepage-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .portal-card {
+            width: 300px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            text-decoration: none;
+            color: #e0e0e0;
+            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .portal-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 15px 40px rgba(0, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .portal-card .card-header {
+            background: linear-gradient(90deg, #008c9e, #005f6b);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.5);
+        }
+
+        .portal-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0.8) contrast(1.1);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: #1a1a2e;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,255,255,0.4);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: #00ffff;
+            font-family: 'Space Mono', monospace;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+        }
+
+        .modal-content .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .modal-content label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #00e5e5;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #00aaff;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: #0d0d1a;
+            color: #00ffff;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .modal-content input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+        }
+
+        .modal-content .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #00aaff, #00ffff);
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.3s, transform 0.2s;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content .login-btn:hover {
+            background: linear-gradient(90deg, #00ffff, #00aaff);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+            transform: translateY(-2px);
+        }
+        
+        .modal-content .error-message {
+            color: #ff4500;
+            margin-top: 15px;
+            display: none;
+            text-shadow: 0 0 5px rgba(255, 69, 0, 0.5);
+        }
+        
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 3rem;
+                margin-bottom: 30px;
+            }
+        }
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 2.2rem;
+            }
+            .homepage-container {
+                gap: 20px;
+            }
+            .portal-card {
+                width: 250px;
+            }
+            .modal-content {
+                padding: 30px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    
+    <h1 class="main-title">Smart Medical Reporting <br>System</h1>
+
+    <div class="homepage-container">
+        <a href="patient_upload.html" class="portal-card">
+            <div class="card-header">Upload Patient ECG</div>
+            <img src="patient_bg.jpg" alt="ECG and Stethoscope">
+        </a>
+
+        <div class="portal-card" id="doctorPortalCard">
+            <div class="card-header">Cardio-AI Diagnostic System</div>
+            <img src="homepage_doctor.jpg" alt="Doctor using technology">
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-content">
+            <h2>Doctor Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+                <p class="error-message" id="errorMessage">Invalid username or password.</p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const doctorPortalCard = document.getElementById('doctorPortalCard');
+        const loginModal = document.getElementById('loginModal');
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        doctorPortalCard.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+        });
+
+        loginModal.addEventListener('click', (e) => {
+            if (e.target === loginModal) {
+                loginModal.style.display = 'none';
+                errorMessage.style.display = 'none';
+                loginForm.reset();
+            }
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = e.target.username.value;
+            const password = e.target.password.value;
+
+            if (username === 'admin' && password === '123') {
+                window.location.href = 'index.html';
+            } else {
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

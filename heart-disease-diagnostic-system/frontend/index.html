@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio-AI | Diagnostic Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --background-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-accent: #9f55ff;
+            --secondary-accent: #00f5ff;
+            --download-accent: #007bff;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --success-color: #00ff87; /* More vibrant green */
+            --error-color: #ff5555;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: url('ECG_Background.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+        }
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background-color: rgba(30, 30, 30, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            color: #000;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        header h1 { margin: 0; font-size: 1.8rem; font-weight: 700; }
+        main { padding: 40px; display: flex; flex-direction: column; gap: 40px; }
+        .recent-submissions-section { background-color: rgba(0,0,0,0.2); padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .recent-submissions-section h2 { margin-top: 0; text-align: center; margin-bottom: 20px; }
+        #recentSubmissionsList { list-style: none; padding: 0 10px 0 0; margin: 0; max-height: 165px; overflow-y: auto; }
+        #recentSubmissionsList li { background-color: var(--surface-color); padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        #recentSubmissionsList::-webkit-scrollbar { width: 8px; }
+        #recentSubmissionsList::-webkit-scrollbar-track { background: var(--surface-color); border-radius: 4px; }
+        #recentSubmissionsList::-webkit-scrollbar-thumb { background: var(--primary-accent); border-radius: 4px; }
+        .patient-info strong { font-weight: 600; }
+        .copy-btn { background-color: var(--primary-accent); color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        .patient-id-section { background-color: rgba(0,0,0,0.2); padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center; }
+        .patient-id-section h2 { margin-top: 0; }
+        #patientIdInput { background-color: var(--surface-color); color: var(--text-primary); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; width: 60%; margin-right: 10px; font-size: 1rem; }
+        #fetchEcgBtn { background-image: linear-gradient(135deg, var(--download-accent), #0056b3); color: #fff; padding: 12px 25px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; }
+        .upload-section { border: 2px dashed var(--primary-accent); border-radius: 12px; padding: 40px; text-align: center; background-color: rgba(0,0,0,0.2); display: block; }
+        .upload-label { cursor: pointer; background-image: linear-gradient(135deg, var(--primary-accent) 0%, var(--secondary-accent) 100%); color: #000; padding: 14px 30px; border-radius: 8px; font-weight: 600; font-size: 1rem; display: inline-block; border: none; }
+        .results-section { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+        .image-preview-container { flex: 1; min-width: 300px; }
+        #imagePreview { width: 100%; border-radius: 12px; border: 1px solid var(--border-color); display: none; }
+        .diagnosis-info { flex: 1.5; min-width: 320px; background-color: var(--surface-color); border-radius: 12px; padding: 30px; border: 1px solid var(--border-color); display: none; }
+        .diagnosis-info h3 { margin-top: 0; background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; border-bottom: 2px solid var(--primary-accent); padding-bottom: 15px; margin-bottom: 25px; font-size: 1.5rem; }
+        .info-item { padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+        .info-item:last-of-type { border-bottom: none; }
+        .info-item strong { display: block; margin-bottom: 8px; font-size: 0.9rem; text-transform: uppercase; }
+        #predictionResult, #confidenceResult { color: var(--secondary-accent); font-weight: 700; font-size: 1.2rem; }
+        .loader-container { text-align: center; width: 100%; }
+        .loader { border: 5px solid rgba(255,255,255,0.2); border-top: 5px solid var(--primary-accent); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; display: none; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .action-buttons { text-align: center; margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .action-buttons button { padding: 12px 25px; border: none; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; color: #fff; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.3); flex-basis: calc(50% - 8px); }
+        .action-buttons button:hover { transform: scale(1.05); }
+        #confirmBtn { background-color: var(--success-color); background-image: none; color: #000; }
+        #confirmBtn:disabled { background-image: none; background-color: #555; cursor: not-allowed; transform: none; box-shadow: none; color: #aaa; }
+        #rejectBtn { background-image: linear-gradient(135deg, #ff5555, #c72a2a); }
+        #downloadBtn { background-color: #007bff; background-image: none; border: 2px solid #fff; margin-top: 15px; flex-basis: 100%; box-sizing: border-box; }
+        
+        .message-box { padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; font-weight: 500; display: none; border: 1px solid; }
+        .message-box.success { background-color: rgba(0, 255, 135, 0.1); color: var(--success-color); border-color: var(--success-color); }
+        .message-box.error { background-color: rgba(255, 85, 85, 0.1); color: var(--error-color); border-color: var(--error-color); }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <header>
+            <h1>Cardio-AI Diagnostic System</h1>
+        </header>
+        <main>
+            <div class="recent-submissions-section" id="recentSubmissionsSection">
+                <h2>Recent Patient Submissions</h2>
+                <ul id="recentSubmissionsList"></ul>
+            </div>
+            <div class="patient-id-section" id="patientIdSection">
+                <h2>Retrieve Patient ECG</h2>
+                <input type="text" id="patientIdInput" placeholder="Enter or Paste Patient ID">
+                <button id="fetchEcgBtn">Fetch & Download ECG</button>
+            </div>
+            <div class="upload-section" id="uploadSection">
+                <h2>Upload Patient ECG for Analysis</h2>
+                <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" style="display:none;">
+                <label for="fileInput" class="upload-label">Choose File</label>
+                <p id="fileNameDisplay">or drag and drop an image here</p>
+            </div>
+            <div class="loader-container"><div class="loader" id="loader"></div></div>
+            <div class="results-section">
+                <div class="image-preview-container"><img id="imagePreview" src="" alt="ECG Preview"></div>
+                <div class="diagnosis-info" id="diagnosisInfo">
+                    <h3 id="reportTitle">AI Diagnostic Report</h3>
+                    <div class="info-item"><strong>AI Prediction:</strong><span id="predictionResult">-</span></div>
+                    <div class="info-item"><strong>Confidence:</strong><span id="confidenceResult">-</span></div>
+                    <div class="info-item"><strong>ECG Findings:</strong><span id="ecgFindings">-</span></div>
+                    <div class="info-item"><strong>Clinical Effect:</strong><span id="clinicalEffect">-</span></div>
+                    <div class="info-item"><strong>Recommendation:</strong><span id="recommendationText">-</span></div>
+                    <div class="action-buttons" id="actionButtons">
+                        <button id="confirmBtn">Confirm & Notify</button>
+                        <button id="rejectBtn">Reject</button>
+                        <button id="downloadBtn">Download Report</button>
+                    </div>
+                </div>
+            </div>
+            <div class="message-box" id="messageBox"></div>
+        </main>
+    </div>
+    <script>
+        const patientIdInput = document.getElementById('patientIdInput');
+        const fetchEcgBtn = document.getElementById('fetchEcgBtn');
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('uploadSection'); 
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const imagePreview = document.getElementById('imagePreview');
+        const loader = document.getElementById('loader');
+        const diagnosisInfo = document.getElementById('diagnosisInfo');
+        const actionButtons = document.getElementById('actionButtons');
+        const messageBox = document.getElementById('messageBox');
+        const reportTitle = document.getElementById('reportTitle');
+        const predictionResult = document.getElementById('predictionResult');
+        const confidenceResult = document.getElementById('confidenceResult');
+        const ecgFindings = document.getElementById('ecgFindings');
+        const clinicalEffect = document.getElementById('clinicalEffect');
+        const recommendationText = document.getElementById('recommendationText');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const rejectBtn = document.getElementById('rejectBtn');
+        const recentSubmissionsList = document.getElementById('recentSubmissionsList');
+        
+        const API_BASE_URL = 'http://127.0.0.1:5000';
+        let currentPatientId = null;
+
+        async function fetchRecentSubmissions() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/get_recent_submissions`);
+                if (!response.ok) throw new Error('Could not fetch recent submissions.');
+                const submissions = await response.json();
+                recentSubmissionsList.innerHTML = submissions.length ? '' : '<li>No recent submissions found.</li>';
+                submissions.forEach(sub => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span class="patient-info"><strong>${sub.id}</strong> - ${sub.name}</span><button class="copy-btn" data-id="${sub.id}">Copy ID</button>`;
+                    recentSubmissionsList.appendChild(li);
+                });
+            } catch (error) {
+                console.error("Error fetching recent submissions:", error);
+                recentSubmissionsList.innerHTML = '<li>Error loading submissions.</li>';
+            }
+        }
+
+        recentSubmissionsList.addEventListener('click', (e) => {
+            if (e.target.classList.contains('copy-btn')) {
+                const patientId = e.target.dataset.id;
+                navigator.clipboard.writeText(patientId).then(() => {
+                    displayMessage(`Patient ID ${patientId} copied!`, 'success');
+                    patientIdInput.value = patientId; 
+                });
+            }
+        });
+
+        fetchEcgBtn.addEventListener('click', async () => {
+            const patientId = patientIdInput.value.trim().toUpperCase();
+            if (!patientId) { displayMessage('Please enter a Patient ID.', 'error'); return; }
+            try {
+                const response = await fetch(`${API_BASE_URL}/get_ecg/${patientId}`);
+                if (!response.ok) throw new Error('Patient not found.');
+                
+                currentPatientId = patientId; 
+
+                const imageBlob = await response.blob();
+                const imageUrl = URL.createObjectURL(imageBlob);
+                const link = document.createElement('a');
+                link.href = imageUrl;
+                link.download = `${patientId}_ECG.jpg`;
+                link.click();
+                URL.revokeObjectURL(imageUrl);
+                displayMessage('ECG downloaded. You can now upload it for analysis.', 'success');
+            } catch (error) {
+                displayMessage(`Error: ${error.message}`, 'error');
+                currentPatientId = null;
+            }
+        });
+
+        fileInput.addEventListener('change', () => { if (fileInput.files.length > 0) handleFile(fileInput.files[0]); });
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        async function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                displayMessage('Please upload a valid image file.', 'error');
+                return;
+            }
+
+            // --- CORRECTED LOGIC ---
+            // Always determine the patient ID from the file being handled.
+            const fileNameParts = file.name.split('_');
+            if (fileNameParts.length >= 2 && fileNameParts[0].length === 8) {
+                currentPatientId = fileNameParts[0].toUpperCase();
+            } else {
+                currentPatientId = null; 
+            }
+            
+            resetUI(true);
+            loader.style.display = 'block';
+            fileNameDisplay.textContent = `File selected: ${file.name}`;
+            const reader = new FileReader();
+            reader.onload = (e) => getPrediction(file, e.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        async function getPrediction(file, imageDataUrl) {
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const response = await fetch(`${API_BASE_URL}/predict`, { method: 'POST', body: formData });
+                if (!response.ok) { const err = await response.json(); throw new Error(err.error); }
+                const data = await response.json();
+                setTimeout(() => {
+                    displayResults(data, imageDataUrl);
+                    loader.style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                displayMessage(`Prediction failed: ${error.message}`, 'error');
+                loader.style.display = 'none';
+                currentPatientId = null;
+            }
+        }
+        
+        function displayResults(data, imageDataUrl) {
+            imagePreview.src = imageDataUrl;
+            imagePreview.style.display = 'block';
+            const report = data.report;
+            reportTitle.textContent = report.report_title || "AI Report";
+            predictionResult.textContent = data.prediction;
+            confidenceResult.textContent = data.confidence;
+            ecgFindings.textContent = report.ecg_findings || "-";
+            clinicalEffect.textContent = report.clinical_effect || "-";
+            recommendationText.textContent = report.recommendation || "-";
+            diagnosisInfo.style.display = 'block';
+            actionButtons.style.display = 'block';
+
+            if (currentPatientId) {
+                confirmBtn.disabled = false;
+            } else {
+                confirmBtn.disabled = true;
+            }
+        }
+
+        function resetUI(isUploading = false) {
+            imagePreview.style.display = 'none';
+            diagnosisInfo.style.display = 'none';
+            actionButtons.style.display = 'none';
+            // When resetting, we don't clear the current patient ID
+            // if we are in the middle of an upload process.
+            if (!isUploading) {
+                 currentPatientId = null;
+            }
+            messageBox.style.display = 'none';
+            fileNameDisplay.textContent = 'or drag and drop an image here';
+        }
+
+        function displayMessage(message, type) {
+            messageBox.textContent = message;
+            messageBox.className = `message-box ${type}`;
+            messageBox.style.display = 'block';
+        }
+        
+        confirmBtn.addEventListener('click', async () => {
+            if (!currentPatientId) {
+                displayMessage('Cannot notify: No patient context. Please fetch patient ECG first.', 'error');
+                return;
+            }
+            const reportDetails = {
+                prediction: predictionResult.textContent,
+                ecgFindings: ecgFindings.textContent,
+                clinicalEffect: clinicalEffect.textContent,
+                recommendation: recommendationText.textContent,
+            };
+            try {
+                const response = await fetch(`${API_BASE_URL}/notify_patient`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patientId: currentPatientId,
+                        report: reportDetails
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error);
+                
+                displayMessage(result.message, 'success');
+                actionButtons.style.display = 'none';
+            } catch (error) {
+                displayMessage(`Notification failed: ${error.message}`, 'error');
+            }
+        });
+
+        rejectBtn.addEventListener('click', () => { displayMessage('AI diagnosis was rejected.', 'error'); actionButtons.style.display = 'none'; });
+        
+        downloadBtn.addEventListener('click', async () => {
+             diagnosisInfo.style.backgroundColor = 'var(--surface-color)';
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            const margin = 15;
+            const docWidth = doc.internal.pageSize.getWidth();
+            const docHeight = doc.internal.pageSize.getHeight();
+            displayMessage('Generating PDF...', 'success');
+            try {
+                doc.setFont('Inter', 'bold');
+                doc.setFontSize(20);
+                doc.text('Cardio-AI Diagnostic Report', docWidth / 2, margin, { align: 'center' });
+                doc.setFontSize(10);
+                doc.setTextColor(150);
+                doc.text(`Report Generated: ${new Date().toLocaleString()}`, docWidth / 2, margin + 7, { align: 'center' });
+                const canvasECG = await html2canvas(imagePreview);
+                const imgDataECG = canvasECG.toDataURL('image/png');
+                const imgECGProps = doc.getImageProperties(imgDataECG);
+                const imgECGHeight = (imgECGProps.height * (docWidth - margin * 2)) / imgECGProps.width;
+                doc.addImage(imgDataECG, 'PNG', margin, margin + 15, docWidth - margin * 2, imgECGHeight);
+                let currentY = margin + 15 + imgECGHeight + 15;
+                doc.setFont('Inter', 'bold');
+                doc.setFontSize(16);
+                doc.setTextColor(0, 0, 0);
+                doc.text(reportTitle.textContent, margin, currentY);
+                currentY += 10;
+                doc.setLineWidth(0.5);
+                doc.line(margin, currentY - 2, docWidth - margin, currentY - 2);
+                currentY += 5;
+                const addTextSection = (title, text) => {
+                    if (currentY > docHeight - margin) { doc.addPage(); currentY = margin; }
+                    doc.setFont('Inter', 'bold');
+                    doc.setFontSize(11);
+                    doc.text(title, margin, currentY);
+                    doc.setFont('Inter', 'normal');
+                    const splitText = doc.splitTextToSize(text, docWidth - margin * 2);
+                    doc.text(splitText, margin, currentY + 5);
+                    currentY += (splitText.length * 5) + 10;
+                };
+                addTextSection('AI Prediction:', predictionResult.textContent);
+                addTextSection('Confidence Score:', confidenceResult.textContent);
+                addTextSection('ECG Findings:', ecgFindings.textContent);
+                addTextSection('Clinical Effect:', clinicalEffect.textContent);
+                addTextSection('Recommendation:', recommendationText.textContent);
+                doc.save('Cardio-AI-Report.pdf');
+                displayMessage('PDF downloaded successfully!', 'success');
+            } catch (error) {
+                displayMessage('Failed to generate PDF.', 'error');
+            } finally {
+                diagnosisInfo.style.backgroundColor = 'var(--surface-color)';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', fetchRecentSubmissions);
+    </script>
+</body>
+</html>
+
