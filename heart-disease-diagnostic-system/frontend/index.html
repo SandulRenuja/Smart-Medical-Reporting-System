@@ -6,110 +6,509 @@
     <title>Cardio-AI | Diagnostic Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
-            --background-color: #121212;
-            --surface-color: #1e1e1e;
-            --primary-accent: #9f55ff;
-            --secondary-accent: #00f5ff;
-            --download-accent: #007bff;
-            --text-primary: #e0e0e0;
-            --text-secondary: #a0a0a0;
-            --border-color: rgba(255, 255, 255, 0.1);
-            --success-color: #00ff87; /* More vibrant green */
-            --error-color: #ff5555;
+            --bg: #050b18;
+            --cyan: #22e0ff;
+            --blue: #3b82f6;
+            --violet: #8b5cf6;
+            --pink: #ff4d8d;
+            --green: #00e58a;
+            --text-primary: #e8f1ff;
+            --text-secondary: #94a8c4;
+            --glass: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            /* Used by the page script, keep this variable */
+            --surface-color: #101a31;
         }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
         body {
             font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
             background-image: url('ECG_Background.jpg');
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
             background-attachment: fixed;
             margin: 0;
-            padding: 20px;
+            padding: 28px 20px 48px;
             display: flex;
             justify-content: center;
             align-items: flex-start;
             min-height: 100vh;
             color: var(--text-primary);
         }
+
         .overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.7);
+            inset: 0;
+            background:
+                radial-gradient(60% 50% at 15% 10%, rgba(59, 130, 246, 0.35), transparent 70%),
+                radial-gradient(50% 45% at 90% 85%, rgba(139, 92, 246, 0.35), transparent 70%),
+                linear-gradient(180deg, rgba(5, 11, 24, 0.84), rgba(5, 11, 24, 0.93));
             z-index: -1;
         }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.4;
+            z-index: -1;
+            pointer-events: none;
+            animation: drift 14s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 300px; height: 300px; background: var(--cyan); top: -80px; right: 6%; }
+        .orb-2 { width: 260px; height: 260px; background: var(--violet); bottom: -60px; left: 4%; animation-delay: -6s; }
+
+        @keyframes drift {
+            from { transform: translate(0, 0); }
+            to   { transform: translate(40px, 30px); }
+        }
+
         .container {
             width: 100%;
-            max-width: 950px;
-            background-color: rgba(30, 30, 30, 0.8);
-            border-radius: 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 980px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 26px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
             overflow: hidden;
-            border: 1px solid var(--border-color);
-            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
         }
+
+        /* ---------- Header ---------- */
         header {
-            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
-            color: #000;
-            padding: 25px 30px;
+            padding: 34px 30px 4px;
             text-align: center;
+            position: relative;
         }
-        header h1 { margin: 0; font-size: 1.8rem; font-weight: 700; }
-        main { padding: 40px; display: flex; flex-direction: column; gap: 40px; }
-        .recent-submissions-section { background-color: rgba(0,0,0,0.2); padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); }
-        .recent-submissions-section h2 { margin-top: 0; text-align: center; margin-bottom: 20px; }
-        #recentSubmissionsList { list-style: none; padding: 0 10px 0 0; margin: 0; max-height: 165px; overflow-y: auto; }
-        #recentSubmissionsList li { background-color: var(--surface-color); padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 16px 7px 8px;
+            border-radius: 999px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .brand-pill .dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pink), var(--violet));
+            display: grid;
+            place-items: center;
+            animation: beat 1.4s ease-in-out infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            15%      { transform: scale(1.18); }
+            30%      { transform: scale(1); }
+            45%      { transform: scale(1.12); }
+        }
+
+        header h1 {
+            margin: 18px 0 8px;
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.12;
+            background: linear-gradient(100deg, #ffffff 0%, var(--cyan) 35%, var(--blue) 65%, var(--violet) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 7s linear infinite;
+        }
+
+        @keyframes shimmer { to { background-position: 200% center; } }
+
+        .header-sub {
+            margin: 0 auto;
+            max-width: 520px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .ecg-line {
+            display: block;
+            width: 100%;
+            height: 56px;
+            margin: 14px 0 0;
+        }
+        .ecg-line path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+        .ecg-line .base { stroke: rgba(255, 255, 255, 0.14); stroke-width: 2; }
+        .ecg-line .pulse {
+            stroke: var(--cyan);
+            stroke-width: 3;
+            stroke-dasharray: 0.14 1;
+            stroke-dashoffset: 0.14;
+            filter: drop-shadow(0 0 8px rgba(34, 224, 255, 0.9));
+            animation: travel 4s linear infinite;
+        }
+        @keyframes travel { to { stroke-dashoffset: -1; } }
+
+        main {
+            padding: 14px 36px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ---------- Panels ---------- */
+        .recent-submissions-section,
+        .patient-id-section {
+            background: rgba(5, 11, 24, 0.45);
+            padding: 26px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .recent-submissions-section h2,
+        .patient-id-section h2,
+        .upload-section h2 {
+            margin: 0 0 18px;
+            font-family: 'Sora', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recent-submissions-section h2::before,
+        .patient-id-section h2::before {
+            content: "";
+            width: 5px;
+            height: 20px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, var(--cyan), var(--violet));
+        }
+
+        /* Recent submissions */
+        #recentSubmissionsList {
+            list-style: none;
+            padding: 0 8px 0 0;
+            margin: 0;
+            max-height: 210px;
+            overflow-y: auto;
+        }
+
+        #recentSubmissionsList li {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            transition: border-color 0.25s, background 0.25s;
+        }
+
+        #recentSubmissionsList li:hover {
+            border-color: rgba(34, 224, 255, 0.5);
+            background: rgba(34, 224, 255, 0.07);
+        }
+
         #recentSubmissionsList::-webkit-scrollbar { width: 8px; }
-        #recentSubmissionsList::-webkit-scrollbar-track { background: var(--surface-color); border-radius: 4px; }
-        #recentSubmissionsList::-webkit-scrollbar-thumb { background: var(--primary-accent); border-radius: 4px; }
-        .patient-info strong { font-weight: 600; }
-        .copy-btn { background-color: var(--primary-accent); color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
-        .patient-id-section { background-color: rgba(0,0,0,0.2); padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center; }
-        .patient-id-section h2 { margin-top: 0; }
-        #patientIdInput { background-color: var(--surface-color); color: var(--text-primary); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; width: 60%; margin-right: 10px; font-size: 1rem; }
-        #fetchEcgBtn { background-image: linear-gradient(135deg, var(--download-accent), #0056b3); color: #fff; padding: 12px 25px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; }
-        .upload-section { border: 2px dashed var(--primary-accent); border-radius: 12px; padding: 40px; text-align: center; background-color: rgba(0,0,0,0.2); display: block; }
-        .upload-label { cursor: pointer; background-image: linear-gradient(135deg, var(--primary-accent) 0%, var(--secondary-accent) 100%); color: #000; padding: 14px 30px; border-radius: 8px; font-weight: 600; font-size: 1rem; display: inline-block; border: none; }
-        .results-section { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
-        .image-preview-container { flex: 1; min-width: 300px; }
-        #imagePreview { width: 100%; border-radius: 12px; border: 1px solid var(--border-color); display: none; }
-        .diagnosis-info { flex: 1.5; min-width: 320px; background-color: var(--surface-color); border-radius: 12px; padding: 30px; border: 1px solid var(--border-color); display: none; }
-        .diagnosis-info h3 { margin-top: 0; background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; border-bottom: 2px solid var(--primary-accent); padding-bottom: 15px; margin-bottom: 25px; font-size: 1.5rem; }
-        .info-item { padding: 12px 0; border-bottom: 1px solid var(--border-color); }
-        .info-item:last-of-type { border-bottom: none; }
-        .info-item strong { display: block; margin-bottom: 8px; font-size: 0.9rem; text-transform: uppercase; }
-        #predictionResult, #confidenceResult { color: var(--secondary-accent); font-weight: 700; font-size: 1.2rem; }
+        #recentSubmissionsList::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 4px; }
+        #recentSubmissionsList::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--violet), var(--pink)); border-radius: 4px; }
+
+        .patient-info strong {
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            color: var(--cyan);
+            letter-spacing: 0.02em;
+            margin-right: 4px;
+        }
+
+        .copy-btn {
+            background: linear-gradient(90deg, var(--violet), var(--pink));
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            transition: box-shadow 0.25s, transform 0.2s;
+        }
+        .copy-btn:hover { box-shadow: 0 0 18px rgba(255, 77, 141, 0.5); transform: translateY(-1px); }
+
+        /* Retrieve ECG */
+        .patient-id-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .patient-id-section h2 { flex-basis: 100%; margin-bottom: 6px; }
+
+        #patientIdInput {
+            flex: 1 1 260px;
+            width: auto;
+            margin: 0;
+            background: rgba(5, 11, 24, 0.7);
+            color: #fff;
+            border: 1.5px solid rgba(148, 168, 196, 0.35);
+            padding: 13px 15px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+        #patientIdInput::placeholder { color: #6f84a3; }
+        #patientIdInput:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 4px rgba(34, 224, 255, 0.18);
+        }
+
+        #fetchEcgBtn {
+            background: linear-gradient(90deg, var(--cyan), var(--blue));
+            color: #04101f;
+            padding: 13px 24px;
+            border-radius: 12px;
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: box-shadow 0.3s, transform 0.2s;
+        }
+        #fetchEcgBtn:hover { box-shadow: 0 0 24px rgba(34, 224, 255, 0.5); transform: translateY(-2px); }
+
+        /* Upload zone */
+        .upload-section {
+            border: 2px dashed rgba(139, 92, 246, 0.65);
+            border-radius: 22px;
+            padding: 42px 24px;
+            text-align: center;
+            background: linear-gradient(160deg, rgba(139, 92, 246, 0.1), rgba(34, 224, 255, 0.05));
+            display: block;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+        }
+        .upload-section:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 0 40px rgba(34, 224, 255, 0.15);
+        }
+        .upload-section h2 { justify-content: center; margin: 14px 0 18px; font-size: 1.3rem; }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--violet), var(--pink));
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+        }
+
+        .upload-label {
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--cyan), var(--blue));
+            color: #04101f;
+            padding: 13px 30px;
+            border-radius: 12px;
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 0.98rem;
+            display: inline-block;
+            border: none;
+            transition: box-shadow 0.3s, transform 0.2s;
+        }
+        .upload-label:hover { box-shadow: 0 0 24px rgba(34, 224, 255, 0.5); transform: translateY(-2px); }
+        .upload-label:focus-within, .upload-label:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+        #fileNameDisplay { margin: 16px 0 0; color: var(--text-secondary); }
+
+        /* Loader */
         .loader-container { text-align: center; width: 100%; }
-        .loader { border: 5px solid rgba(255,255,255,0.2); border-top: 5px solid var(--primary-accent); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; display: none; margin: 20px auto; }
+        .loader {
+            border: 5px solid rgba(255, 255, 255, 0.12);
+            border-top: 5px solid var(--cyan);
+            border-right: 5px solid var(--violet);
+            border-radius: 50%;
+            width: 54px;
+            height: 54px;
+            animation: spin 0.9s linear infinite;
+            display: none;
+            margin: 10px auto;
+            filter: drop-shadow(0 0 10px rgba(34, 224, 255, 0.5));
+        }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        .action-buttons { text-align: center; margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
-        .action-buttons button { padding: 12px 25px; border: none; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; color: #fff; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.3); flex-basis: calc(50% - 8px); }
-        .action-buttons button:hover { transform: scale(1.05); }
-        #confirmBtn { background-color: var(--success-color); background-image: none; color: #000; }
-        #confirmBtn:disabled { background-image: none; background-color: #555; cursor: not-allowed; transform: none; box-shadow: none; color: #aaa; }
-        #rejectBtn { background-image: linear-gradient(135deg, #ff5555, #c72a2a); }
-        #downloadBtn { background-color: #007bff; background-image: none; border: 2px solid #fff; margin-top: 15px; flex-basis: 100%; box-sizing: border-box; }
-        
-        .message-box { padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; font-weight: 500; display: none; border: 1px solid; }
-        .message-box.success { background-color: rgba(0, 255, 135, 0.1); color: var(--success-color); border-color: var(--success-color); }
-        .message-box.error { background-color: rgba(255, 85, 85, 0.1); color: var(--error-color); border-color: var(--error-color); }
+
+        /* Results */
+        .results-section { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+        .image-preview-container { flex: 1; min-width: 300px; }
+        #imagePreview {
+            width: 100%;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+            display: none;
+        }
+
+        .diagnosis-info {
+            flex: 1.5;
+            min-width: 320px;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--surface-color);
+            background-image: linear-gradient(160deg, rgba(139, 92, 246, 0.14), rgba(34, 224, 255, 0.05));
+            border-radius: 20px;
+            padding: 30px 28px 26px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+            display: none;
+        }
+        .diagnosis-info::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+        }
+
+        .diagnosis-info h3 {
+            margin: 0 0 8px;
+            font-family: 'Sora', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .info-item { padding: 14px 0; border-bottom: 1px solid var(--glass-border); }
+        .info-item:last-of-type { border-bottom: none; }
+        .info-item strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .info-item span { line-height: 1.6; }
+        #predictionResult, #confidenceResult {
+            color: var(--cyan);
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .action-buttons { text-align: center; margin-top: 24px; }
+        .action-buttons button {
+            display: inline-block;
+            margin: 6px;
+            padding: 13px 28px;
+            border: none;
+            border-radius: 999px;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        .action-buttons button:hover { transform: translateY(-2px); }
+
+        #confirmBtn { background-image: linear-gradient(135deg, #00ff95, #00b362); color: #03210f; }
+        #confirmBtn:hover { box-shadow: 0 0 24px rgba(0, 255, 149, 0.45); }
+        #confirmBtn:disabled {
+            background-image: none;
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #7f90a8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        #rejectBtn { background-image: linear-gradient(135deg, #ff5d73, #c72a4a); }
+        #rejectBtn:hover { box-shadow: 0 0 24px rgba(255, 93, 115, 0.45); }
+        #downloadBtn {
+            display: block;
+            width: calc(100% - 12px);
+            margin-top: 14px;
+            background-image: linear-gradient(135deg, var(--blue), var(--violet));
+        }
+        #downloadBtn:hover { box-shadow: 0 0 24px rgba(99, 102, 241, 0.55); }
+
+        .action-buttons button:focus-visible,
+        .copy-btn:focus-visible,
+        #fetchEcgBtn:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        /* Messages */
+        .message-box {
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin-top: 0;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+            border: 1px solid;
+        }
+        .message-box.success { background: rgba(0, 229, 138, 0.1); color: #5dffb6; border-color: rgba(0, 229, 138, 0.55); }
+        .message-box.error   { background: rgba(255, 77, 141, 0.12); color: #ffb4c4; border-color: rgba(255, 77, 141, 0.55); }
+
+        @media (max-width: 600px) {
+            main { padding: 10px 18px 30px; }
+            header { padding: 28px 18px 4px; }
+            .upload-section { padding: 32px 16px; }
+            #fetchEcgBtn { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .ecg-line .pulse { stroke-dasharray: none; opacity: 0.8; }
+        }
     </style>
 </head>
 <body>
     <div class="overlay"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
     <div class="container">
         <header>
+            <div class="brand-pill">
+                <span class="dot">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+                </span>
+                Cardio-AI
+            </div>
             <h1>Cardio-AI Diagnostic System</h1>
+            <p class="header-sub">Fetch a patient's ECG, run the AI analysis, then confirm and notify the patient.</p>
+            <svg class="ecg-line" viewBox="0 0 1272 120" preserveAspectRatio="none" aria-hidden="true">
+                <path class="base" pathLength="1" d="M0 60 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40"/>
+                <path class="pulse" pathLength="1" d="M0 60 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40"/>
+            </svg>
         </header>
         <main>
             <div class="recent-submissions-section" id="recentSubmissionsSection">
@@ -122,6 +521,9 @@
                 <button id="fetchEcgBtn">Fetch & Download ECG</button>
             </div>
             <div class="upload-section" id="uploadSection">
+                <div class="upload-icon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                </div>
                 <h2>Upload Patient ECG for Analysis</h2>
                 <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" style="display:none;">
                 <label for="fileInput" class="upload-label">Choose File</label>
@@ -147,7 +549,7 @@
             <div class="message-box" id="messageBox"></div>
         </main>
     </div>
-    <script>
+<script>
         const patientIdInput = document.getElementById('patientIdInput');
         const fetchEcgBtn = document.getElementById('fetchEcgBtn');
         const fileInput = document.getElementById('fileInput');
@@ -401,4 +803,3 @@
     </script>
 </body>
 </html>
-

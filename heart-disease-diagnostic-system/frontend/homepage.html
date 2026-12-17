@@ -6,137 +6,406 @@
     <title>Cardio-AI System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg: #050b18;
+            --cyan: #22e0ff;
+            --blue: #3b82f6;
+            --violet: #8b5cf6;
+            --pink: #ff4d8d;
+            --text: #e8f1ff;
+            --muted: #94a8c4;
+            --glass: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.14);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
         body {
             font-family: 'Inter', sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 32px 20px 24px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
             min-height: 100vh;
+            background-color: var(--bg);
             background-image: url('home.jpg');
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
             background-attachment: fixed;
-            color: #fff;
+            color: var(--text);
+            overflow-x: hidden;
         }
 
+        /* Dark tint + colour glow over the photo */
         .overlay {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: rgba(0, 0, 0, 0.6);
+            background:
+                radial-gradient(60% 50% at 15% 10%, rgba(59, 130, 246, 0.35), transparent 70%),
+                radial-gradient(50% 45% at 90% 85%, rgba(139, 92, 246, 0.35), transparent 70%),
+                linear-gradient(180deg, rgba(5, 11, 24, 0.82), rgba(5, 11, 24, 0.92));
             z-index: -1;
         }
-        
+
+        /* Soft floating glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.45;
+            z-index: -1;
+            pointer-events: none;
+            animation: drift 14s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 320px; height: 320px; background: var(--cyan); top: -80px; right: 8%; }
+        .orb-2 { width: 280px; height: 280px; background: var(--violet); bottom: -60px; left: 6%; animation-delay: -6s; }
+
+        @keyframes drift {
+            from { transform: translate(0, 0); }
+            to   { transform: translate(40px, 30px); }
+        }
+
+        /* ---------- Brand pill ---------- */
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 18px 8px 10px;
+            border-radius: 999px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-pill .dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pink), var(--violet));
+            display: grid;
+            place-items: center;
+            animation: beat 1.4s ease-in-out infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            15%      { transform: scale(1.18); }
+            30%      { transform: scale(1); }
+            45%      { transform: scale(1.12); }
+        }
+
+        /* ---------- Title ---------- */
         .main-title {
-            font-family: 'Space Mono', monospace;
-            font-size: 3rem;
-            font-weight: 500;
-            margin-top: -80px; 
-            margin-bottom: 70px;
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(2.4rem, 6.5vw, 4.6rem);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            margin: 28px 0 14px;
             text-align: center;
             position: relative;
             z-index: 1;
-            background: linear-gradient(45deg, #00ffff, #007bff, #8a2be2);
+            background: linear-gradient(100deg, #ffffff 0%, var(--cyan) 35%, var(--blue) 65%, var(--violet) 100%);
+            background-size: 200% auto;
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6), 0 0 20px rgba(0, 123, 255, 0.4);
-            letter-spacing: 2px;
-            animation: neon-glow 1.5s ease-in-out infinite alternate;
+            animation: shimmer 7s linear infinite;
         }
 
-        @keyframes neon-glow {
-            from {
-                text-shadow: 0 0 5px rgba(0, 255, 255, 0.4), 0 0 10px rgba(0, 123, 255, 0.3), 0 0 15px rgba(138, 43, 226, 0.2);
-            }
-            to {
-                text-shadow: 0 0 10px rgba(0, 255, 255, 0.7), 0 0 20px rgba(0, 123, 255, 0.5), 0 0 30px rgba(138, 43, 226, 0.3);
-            }
+        @keyframes shimmer {
+            to { background-position: 200% center; }
         }
 
+        .subtitle {
+            max-width: 560px;
+            margin: 0 0 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--muted);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ---------- ECG line ---------- */
+        .ecg-line {
+            width: min(900px, 100%);
+            height: 80px;
+            margin: 8px 0 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ecg-line path {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .ecg-line .base { stroke: rgba(255, 255, 255, 0.14); stroke-width: 2; }
+
+        .ecg-line .pulse {
+            stroke: var(--cyan);
+            stroke-width: 3;
+            stroke-dasharray: 0.14 1;
+            stroke-dashoffset: 0.14;
+            filter: drop-shadow(0 0 8px rgba(34, 224, 255, 0.9));
+            animation: travel 4s linear infinite;
+        }
+
+        @keyframes travel {
+            to { stroke-dashoffset: -1; }
+        }
+
+        /* ---------- Portal cards ---------- */
         .homepage-container {
             display: flex;
-            gap: 40px;
+            gap: 36px;
             flex-wrap: wrap;
             justify-content: center;
-            align-items: center;
+            align-items: stretch;
             position: relative;
             z-index: 1;
         }
 
         .portal-card {
-            width: 300px;
-            background-color: rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--glass);
+            border-radius: 22px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
             overflow: hidden;
             text-decoration: none;
-            color: #e0e0e0;
-            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+            color: var(--text);
             cursor: pointer;
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            backdrop-filter: blur(5px);
+            backdrop-filter: blur(14px);
+            transition: transform 0.35s cubic-bezier(.2, .8, .2, 1), box-shadow 0.35s, border-color 0.35s;
         }
 
         .portal-card:hover {
-            transform: translateY(-15px);
-            box-shadow: 0 15px 40px rgba(0, 255, 255, 0.3);
-            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-12px);
+            border-color: rgba(34, 224, 255, 0.6);
+            box-shadow: 0 26px 60px rgba(34, 224, 255, 0.22), 0 0 0 1px rgba(34, 224, 255, 0.3);
         }
 
-        .portal-card .card-header {
-            background: linear-gradient(90deg, #008c9e, #005f6b);
-            color: white;
-            padding: 15px 20px;
-            font-weight: 600;
-            text-align: center;
-            border-bottom: 1px solid rgba(0, 255, 255, 0.5);
+        .portal-card:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 4px;
+        }
+
+        .card-media {
+            position: relative;
+            height: 210px;
+            overflow: hidden;
         }
 
         .portal-card img {
             width: 100%;
-            height: 200px;
+            height: 100%;
             object-fit: cover;
             display: block;
-            filter: brightness(0.8) contrast(1.1);
+            transition: transform 0.6s ease;
         }
 
+        .portal-card:hover img { transform: scale(1.08); }
+
+        .card-media::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(5, 11, 24, 0) 40%, rgba(5, 11, 24, 0.85) 100%);
+        }
+
+        .badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 2;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(5, 11, 24, 0.65);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(8px);
+        }
+
+        .portal-card .card-header {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 22px 24px 6px;
+            color: #fff;
+        }
+
+        .card-desc {
+            margin: 0;
+            padding: 0 24px;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 0.98rem;
+            flex: 1;
+        }
+
+        .card-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 24px 24px;
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 0.98rem;
+            color: #04101f;
+            background: linear-gradient(90deg, var(--cyan), var(--blue));
+            transition: box-shadow 0.3s, filter 0.3s;
+        }
+
+        .portal-card:hover .card-cta {
+            box-shadow: 0 0 24px rgba(34, 224, 255, 0.55);
+            filter: brightness(1.08);
+        }
+
+        .card-cta svg { transition: transform 0.25s; }
+        .portal-card:hover .card-cta svg { transform: translateX(5px); }
+
+        #doctorPortalCard .card-cta {
+            background: linear-gradient(90deg, var(--violet), var(--pink));
+            color: #fff;
+        }
+
+        #doctorPortalCard:hover {
+            border-color: rgba(255, 77, 141, 0.6);
+            box-shadow: 0 26px 60px rgba(139, 92, 246, 0.3), 0 0 0 1px rgba(255, 77, 141, 0.3);
+        }
+
+        #doctorPortalCard:hover .card-cta {
+            box-shadow: 0 0 24px rgba(255, 77, 141, 0.55);
+        }
+
+        /* ---------- How it works ---------- */
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 44px 0 0;
+            padding: 0;
+            list-style: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .steps li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            border-radius: 14px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .steps .num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #04101f;
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+        }
+
+        .note {
+            margin: 28px 0 0;
+            font-size: 0.88rem;
+            color: var(--muted);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ---------- Login modal ---------- */
         .modal-overlay {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: rgba(0, 0, 0, 0.8);
+            background-color: rgba(3, 8, 18, 0.82);
+            backdrop-filter: blur(8px);
             display: none;
             justify-content: center;
             align-items: center;
+            padding: 20px;
             z-index: 1000;
         }
 
         .modal-content {
-            background-color: #1a1a2e;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 5px 25px rgba(0,255,255,0.4);
+            position: relative;
+            background: linear-gradient(160deg, rgba(20, 30, 58, 0.96), rgba(10, 16, 34, 0.98));
+            padding: 40px 36px;
+            border-radius: 22px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(139, 92, 246, 0.25);
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             text-align: center;
-            border: 1px solid rgba(0, 255, 255, 0.5);
+            border: 1px solid rgba(139, 92, 246, 0.45);
+            animation: pop 0.25s ease-out;
+        }
+
+        @keyframes pop {
+            from { transform: translateY(16px) scale(0.97); opacity: 0; }
+            to   { transform: none; opacity: 1; }
+        }
+
+        .modal-content::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 3px;
+            border-radius: 0 0 6px 6px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
         }
 
         .modal-content h2 {
-            margin-top: 0;
-            color: #00ffff;
-            font-family: 'Space Mono', monospace;
-            text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+            margin: 0 0 6px;
+            font-family: 'Sora', sans-serif;
+            font-size: 1.7rem;
+            color: #fff;
+        }
+
+        .modal-hint {
+            margin: 0 0 26px;
+            color: var(--muted);
+            font-size: 0.95rem;
         }
 
         .modal-content .form-group {
@@ -146,100 +415,139 @@
 
         .modal-content label {
             display: block;
-            margin-bottom: 5px;
-            font-weight: 500;
-            color: #00e5e5;
-            font-family: 'Space Mono', monospace;
+            margin-bottom: 7px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: #cfe0ff;
         }
 
         .modal-content input {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #00aaff;
-            border-radius: 8px;
+            padding: 13px 14px;
+            border: 1.5px solid rgba(148, 168, 196, 0.35);
+            border-radius: 12px;
+            font-family: inherit;
             font-size: 1rem;
-            box-sizing: border-box;
-            background-color: #0d0d1a;
-            color: #00ffff;
-            transition: border-color 0.3s, box-shadow 0.3s;
+            background-color: rgba(5, 11, 24, 0.7);
+            color: #fff;
+            transition: border-color 0.25s, box-shadow 0.25s;
         }
-        
+
         .modal-content input:focus {
             outline: none;
-            border-color: #00ffff;
-            box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 4px rgba(34, 224, 255, 0.18);
         }
 
         .modal-content .login-btn {
             width: 100%;
-            padding: 12px;
-            background: linear-gradient(90deg, #00aaff, #00ffff);
-            color: #1a1a2e;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--violet), var(--pink));
+            color: #fff;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
+            font-family: 'Sora', sans-serif;
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
-            transition: background-color 0.3s, box-shadow 0.3s, transform 0.2s;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            transition: box-shadow 0.3s, transform 0.2s, filter 0.3s;
         }
 
         .modal-content .login-btn:hover {
-            background: linear-gradient(90deg, #00ffff, #00aaff);
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+            box-shadow: 0 0 26px rgba(255, 77, 141, 0.55);
             transform: translateY(-2px);
-        }
-        
-        .modal-content .error-message {
-            color: #ff4500;
-            margin-top: 15px;
-            display: none;
-            text-shadow: 0 0 5px rgba(255, 69, 0, 0.5);
-        }
-        
-        @media (max-width: 768px) {
-            .main-title {
-                font-size: 3rem;
-                margin-bottom: 30px;
-            }
-        }
-        @media (max-width: 480px) {
-            .main-title {
-                font-size: 2.2rem;
-            }
-            .homepage-container {
-                gap: 20px;
-            }
-            .portal-card {
-                width: 250px;
-            }
-            .modal-content {
-                padding: 30px;
-            }
+            filter: brightness(1.08);
         }
 
+        .modal-content .login-btn:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        .modal-content .error-message {
+            color: #ffb4c4;
+            background: rgba(255, 77, 141, 0.12);
+            border: 1px solid rgba(255, 77, 141, 0.4);
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin: 16px 0 0;
+            display: none;
+            font-size: 0.93rem;
+        }
+
+        /* ---------- Responsive + reduced motion ---------- */
+        @media (max-width: 480px) {
+            .homepage-container { gap: 24px; }
+            .portal-card { width: 100%; max-width: 340px; }
+            .modal-content { padding: 32px 22px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .ecg-line .pulse { stroke-dasharray: none; opacity: 0.8; }
+        }
     </style>
 </head>
 <body>
     <div class="overlay"></div>
-    
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="brand-pill">
+        <span class="dot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+        </span>
+        Cardio-AI
+    </div>
+
     <h1 class="main-title">Smart Medical Reporting <br>System</h1>
+    <p class="subtitle">AI-assisted heart disease diagnosis from ECG images. Upload a scan, or sign in to review results.</p>
+
+    <svg class="ecg-line" viewBox="0 0 1272 120" preserveAspectRatio="none" aria-hidden="true">
+        <path class="base" pathLength="1" d="M0 60 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40"/>
+        <path class="pulse" pathLength="1" d="M0 60 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40 h120 l10 -10 l12 10 h30 l8 10 l12 -70 l12 100 l8 -40 h30 l14 -18 l22 18 h40"/>
+    </svg>
 
     <div class="homepage-container">
         <a href="patient_upload.html" class="portal-card">
+            <div class="card-media">
+                <img src="patient_bg.jpg" alt="ECG and Stethoscope">
+                <span class="badge">For patients</span>
+            </div>
             <div class="card-header">Upload Patient ECG</div>
-            <img src="patient_bg.jpg" alt="ECG and Stethoscope">
+            <p class="card-desc">Upload your ECG image and get it analysed for signs of heart disease.</p>
+            <span class="card-cta">
+                Upload ECG
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
         </a>
 
-        <div class="portal-card" id="doctorPortalCard">
+        <div class="portal-card" id="doctorPortalCard" tabindex="0" role="button" aria-haspopup="dialog">
+            <div class="card-media">
+                <img src="homepage_doctor.jpg" alt="Doctor using technology">
+                <span class="badge">For doctors</span>
+            </div>
             <div class="card-header">Cardio-AI Diagnostic System</div>
-            <img src="homepage_doctor.jpg" alt="Doctor using technology">
+            <p class="card-desc">Sign in to open the diagnostic system and review ECG results.</p>
+            <span class="card-cta">
+                Doctor login
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
         </div>
     </div>
+
+    <ol class="steps">
+        <li><span class="num">1</span>Patient uploads an ECG image</li>
+        <li><span class="num">2</span>AI analyses the scan</li>
+        <li><span class="num">3</span>Doctor reviews the result</li>
+    </ol>
+
+    <p class="note">AI results support a doctor's judgment. They do not replace it.</p>
 
     <div class="modal-overlay" id="loginModal">
         <div class="modal-content">
             <h2>Doctor Login</h2>
+            <p class="modal-hint">Sign in to open the diagnostic system.</p>
             <form id="loginForm">
                 <div class="form-group">
                     <label for="username">Username</label>
